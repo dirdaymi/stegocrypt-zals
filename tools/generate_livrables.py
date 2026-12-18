@@ -33,6 +33,10 @@ from pptx.util import Inches, Pt
 from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from stegocrypt.console import configure_console  # noqa: E402
+
 REPORT = ROOT / "rapport"
 SLIDES = ROOT / "presentation"
 NAVY = "0B1220"
@@ -468,6 +472,7 @@ def validate_outputs(report_pdf: Path, slides_pdf: Path, pptx_path: Path) -> Non
 
 
 def main() -> None:
+    configure_console()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chrome", help="chemin vers Chrome, Chromium ou Edge")
     parser.add_argument("--skip-pdf", action="store_true", help="ne génère que les sources éditables")
