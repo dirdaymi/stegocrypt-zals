@@ -31,6 +31,7 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from stegocrypt import DecryptionError, StegoError, encrypt, hide, reveal  # noqa: E402
+from stegocrypt.console import configure_console  # noqa: E402
 from stegocrypt.analyse import (changed_fraction, chi_square_attack,  # noqa: E402
                                 entropy_bits, psnr)
 from stegocrypt.crypto_aes import OVERHEAD  # noqa: E402
@@ -47,6 +48,7 @@ def titre(t):
 
 
 def main():
+    configure_console()
     ap = argparse.ArgumentParser()
     ap.add_argument("--image", default=str(ROOT / "demo" / "images" / "couverture.png"))
     ap.add_argument("--remplissage", type=float, default=0.5,

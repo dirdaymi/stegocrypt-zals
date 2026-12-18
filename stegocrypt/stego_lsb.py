@@ -51,8 +51,8 @@ def load_rgb(path: str | Path) -> tuple[np.ndarray, Image.Image]:
 
 
 def capacity_bytes(width: int, height: int) -> int:
-    """Nombre d'octets de charge utile qu'une image peut contenir."""
-    return (width * height * 3) // 8 - FRAME_HEADER
+    """Nombre d'octets de charge utile disponible après l'en-tête de trame."""
+    return max(0, (width * height * 3) // 8 - FRAME_HEADER)
 
 
 def _order(n: int, key: bytes | None) -> np.ndarray:
@@ -93,6 +93,8 @@ def embed(cover_path: str | Path, payload: bytes, out_path: str | Path,
     bits = np.unpackbits(np.frombuffer(frame, dtype=np.uint8))
 
     flat = rgb.reshape(-1)  # vue à plat : R0 G0 B0 R1 G1 B1 ...
+    if bits.size > flat.size:
+        raise StegoError("Image trop petite pour contenir l'en-tête de la trame.")
     positions = _order(flat.size, key)[: bits.size]
     flat[positions] = (flat[positions] & 0xFE) | bits  # remplace le bit de poids faible
 

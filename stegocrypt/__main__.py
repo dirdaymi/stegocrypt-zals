@@ -20,6 +20,7 @@ from pathlib import Path
 from PIL import Image
 
 from . import DecryptionError, StegoError, capacity_bytes, hide, reveal
+from .console import configure_console
 from .crypto_aes import OVERHEAD
 
 
@@ -64,7 +65,8 @@ def cmd_analyser(a):
 
     d = Path(a.dossier)
     d.mkdir(parents=True, exist_ok=True)
-    print(f"PSNR : {psnr(a.originale, a.stego):.2f} dB (au-delà de 40 dB : différence invisible)")
+    print(f"PSNR : {psnr(a.originale, a.stego):.2f} dB "
+          "(au-delà de 40 dB, la différence est généralement imperceptible à l'œil)")
     lsb_plane(a.originale, d / "lsb_originale.png")
     lsb_plane(a.stego, d / "lsb_stego.png")
     diff_map(a.originale, a.stego, d / "pixels_modifies.png")
@@ -75,6 +77,7 @@ def cmd_analyser(a):
 
 
 def main(argv=None):
+    configure_console()
     p = argparse.ArgumentParser(prog="stegocrypt", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -111,7 +114,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         a.func(a)
-    except (DecryptionError, StegoError) as e:
+    except (DecryptionError, StegoError, OSError, ValueError) as e:
         sys.exit(f"Erreur : {e}")
 
 
