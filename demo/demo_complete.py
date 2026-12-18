@@ -53,9 +53,13 @@ def main():
     ap.add_argument("--image", default=str(ROOT / "demo" / "images" / "couverture.png"))
     ap.add_argument("--remplissage", type=float, default=0.5,
                     help="part de la capacité remplie pour la démo χ² (défaut 0.5)")
+    ap.add_argument("--dossier", default=str(ROOT / "demo" / "resultats"),
+                    help="dossier de sortie (défaut : demo/resultats)")
     a = ap.parse_args()
+    if not 0 < a.remplissage <= 1:
+        ap.error("--remplissage doit être dans l'intervalle ]0, 1]")
 
-    out = ROOT / "demo" / "resultats"
+    out = Path(a.dossier).resolve()
     out.mkdir(parents=True, exist_ok=True)
     cover = Path(a.image)
     log = []
@@ -163,6 +167,8 @@ def main():
     # ------------------------------------------------------------------ Acte 7
     titre("ACTE 7 — Stéganalyse : l'attaque du χ² (Westfeld & Pfitzmann)")
     n_bytes = int(cap * a.remplissage)
+    if n_bytes < OVERHEAD:
+        raise ValueError("Le remplissage demandé est trop faible pour l'en-tête AES-GCM.")
     gros = b"\x00" * (n_bytes - OVERHEAD)  # le chiffré, lui, sera aléatoire
     seq_big, disp_big = out / "chi2_sequentiel.png", out / "chi2_disperse.png"
     hide(cover, gros, PASSWORD, seq_big, disperse=False)

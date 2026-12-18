@@ -1,0 +1,64 @@
+{
+  "protocole": {
+    "date": "2026-12-18",
+    "image": "couverture.png",
+    "sha256_image": "da1c4e1ef0482a7056592f6981cf503b2b460dca9c8c141e6181577b43cd9c6b",
+    "largeur": 600,
+    "hauteur": 400,
+    "capacite_octets": 89994,
+    "mot_de_passe_public_demo": "Mundiapolis-2026!",
+    "avertissement": "Les mesures utilisent l'image de démonstration fournie, pas une photo personnelle."
+  },
+  "environnement": {
+    "python": "3.11.9",
+    "systeme": "Windows",
+    "plateforme": "Windows-10-10.0.26300-SP0",
+    "dependances": {
+      "cryptography": "51.0.1",
+      "pillow": "13.0.0",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.2",
+      "pytest": "9.2.0"
+    }
+  },
+  "psnr": [
+    {
+      "categorie": "100 octets",
+      "message_octets": 100,
+      "bloc_chiffre_octets": 145,
+      "psnr_db": 78.7732,
+      "octets_modifies_pourcent": 0.08625
+    },
+    {
+      "categorie": "1 Kio",
+      "message_octets": 1024,
+      "bloc_chiffre_octets": 1069,
+      "psnr_db": 70.3674,
+      "octets_modifies_pourcent": 0.5975
+    },
+    {
+      "categorie": "10 Kio",
+      "message_octets": 10240,
+      "bloc_chiffre_octets": 10285,
+      "psnr_db": 60.5694,
+      "octets_modifies_pourcent": 5.703472
+    },
+    {
+      "categorie": "50 % capacité",
+      "message_octets": 44952,
+      "bloc_chiffre_octets": 44997,
+      "psnr_db": 54.1531,
+      "octets_modifies_pourcent": 24.990278
+    }
+  ],
+  "scrypt": {
+    "essais": 5,
+    "median_secondes": 0.06954,
+    "min_secondes": 0.067516,
+    "max_secondes": 0.072526,
+    "dictionnaire_10_millions_jours": 8.049,
+    "note": "Estimation sur un seul processus, sans parallélisme ni matériel spécialisé."
+  },
+  "tests": "27 passed in 5.32s"
+}

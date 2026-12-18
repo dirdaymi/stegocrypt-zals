@@ -1,0 +1,5 @@
+categorie,message_octets,bloc_chiffre_octets,psnr_db,octets_modifies_pourcent
+100 octets,100,145,78.7732,0.08625
+1 Kio,1024,1069,70.3674,0.5975
+10 Kio,10240,10285,60.5694,5.703472
+50 % capacité,44952,44997,54.1531,24.990278

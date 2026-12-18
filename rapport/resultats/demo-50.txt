@@ -1,0 +1,65 @@
+
+========================================================================
+ACTE 1 — L'image de couverture et sa capacité
+========================================================================
+Image : couverture.png, 600×400 px, 720000 octets de couleur
+Capacité LSB : 89994 octets (87.9 Ko), soit 89949 octets de message après chiffrement
+
+========================================================================
+ACTE 2 — Chiffrer PUIS cacher
+========================================================================
+Message clair : 122 octets — « Rapport confidentiel ZALS — le serveur de sauvegar… »
+Bloc AES-256-GCM : 167 octets (= 122 + 45 : version 1 + sel 16 + nonce 12 + tag 16)
+Début du chiffré (hex) : dd 11 97 ad 7f 44 49 50 8a fd aa 7b 32 11 52 f9 4d 08 14 0c 53 3d 41 ea …
+Temps de chiffrement (dont scrypt) : 72 ms
+Caché en mode dispersé : 1384 bits écrits (0.192% des octets de couleur)
+PSNR originale / stégo : 78.39 dB
+Octets de couleur réellement modifiés : 0.0943%
+
+========================================================================
+ACTE 3 — Révéler avec le bon mot de passe
+========================================================================
+Message retrouvé (154 ms) : « Rapport confidentiel ZALS — le serveur de sauvegarde sera migré le 15/01 à 02h00. Code d'accès provisoire : 7F-3A-91. »
+Identique à l'original : True
+
+========================================================================
+ACTE 4 — Pourquoi chiffrer ? LSB seul vs LSB + AES
+========================================================================
+LSB seul : quiconque connaît la méthode lit → « Rapport confidentiel ZALS — le serveur de sauvegarde sera mi… »
+LSB + AES : l'extraction donne → 49 99 fc 4c 19 f9 48 98 8e 49 40 5c 7a 38 d3 ca 31 72 5f 1c …
+Entropie sur 36600 octets : clair 4.88 bits/octet, chiffré 7.9946 bits/octet (max 8)
+(sur un message court, l'entropie mesurée est plafonnée par sa taille : 6.91 sur 167 octets)
+
+========================================================================
+ACTE 5 — Attaques sur le secret : mauvais mot de passe, falsification
+========================================================================
+Mauvais mot de passe (mode dispersé) : refusé → StegoError: Aucun message trouvé (marqueur absent) : mauvaise image, mauvaise clé de dispersion, ou image recompressée.
+Mauvais mot de passe (mode séquentiel) : refusé → DecryptionError: Échec de l'authentification GCM : mot de passe incorrect ou image/données modifiées.
+Falsification d'un seul bit : détectée par le tag GCM → Échec de l'authentification GCM : mot de passe incorrect ou image/données modifiées.
+
+========================================================================
+ACTE 6 — Robustesse : ce que le LSB ne supporte pas
+========================================================================
+Recompression JPEG qualité 95 : message perdu → StegoError
+Recompression JPEG qualité 75 : message perdu → StegoError
+Redimensionnement aller-retour : message perdu → StegoError
+
+========================================================================
+ACTE 7 — Stéganalyse : l'attaque du χ² (Westfeld & Pfitzmann)
+========================================================================
+Message de 44997 octets (50% de la capacité)
+part lue | originale | séquentiel | dispersé
+    10%  |   0.000   |   1.000    |  0.107
+    20%  |   0.000   |   1.000    |  0.000
+    30%  |   0.000   |   1.000    |  0.000
+    40%  |   0.000   |   1.000    |  0.000
+    50%  |   0.000   |   1.000    |  0.000
+    60%  |   0.000   |   0.004    |  0.000
+    70%  |   0.000   |   0.000    |  0.000
+    80%  |   0.000   |   0.000    |  0.000
+    90%  |   0.000   |   0.000    |  0.000
+   100%  |   0.000   |   0.000    |  0.000
+
+========================================================================
+Terminé. Figures et chiffres dans <projet>\demo\resultats\experience-50
+========================================================================
