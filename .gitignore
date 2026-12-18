@@ -3,4 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 demo/resultats/
+resultats/
+/secret*.png
+/document_recupere*
 *.secret.txt

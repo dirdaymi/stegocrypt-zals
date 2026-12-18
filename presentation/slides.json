@@ -1,0 +1,124 @@
+[
+  {
+    "number": 1,
+    "title": "StegoCrypt",
+    "subtitle": "Cacher un message chiffré dans une image",
+    "duration": "0:20",
+    "kind": "cover",
+    "bullets": ["LSB + AES-256-GCM + scrypt", "Cryptographie — Sujet 4 — Groupe ZALS", "Louki · 18 décembre 2026"],
+    "images": ["../demo/images/couverture.png"],
+    "notes": "Bonjour. Je vais vous montrer comment cacher un message dans une image sans le laisser en clair, puis comment mesurer ce que cette méthode garantit réellement et ce qu'elle ne garantit pas."
+  },
+  {
+    "number": 2,
+    "title": "Confidentialité ≠ discrétion",
+    "duration": "1:00",
+    "kind": "diagram",
+    "bullets": ["Ève connaît les algorithmes : seul le mot de passe est secret."],
+    "diagram": ["Chiffrement seul\nContenu illisible\nPrésence visible", "LSB seul\nPrésence discrète\nContenu extractible", "LSB + AES\nContenu protégé\nPrésence discrète"],
+    "notes": "Alice veut écrire à Bob tandis qu'Ève observe. Le chiffrement cache le contenu mais pas l'existence d'un secret. La stéganographie cache cette existence dans une photo, mais si le texte est en clair, connaître la méthode suffit à le lire. Les deux techniques sont donc complémentaires."
+  },
+  {
+    "number": 3,
+    "title": "Le principe du LSB",
+    "duration": "1:20",
+    "kind": "diagram",
+    "bullets": ["1 bit inséré par octet R, G ou B", "Variation maximale : ±1 sur 255", "Capacité = largeur × hauteur × 3 bits − en-tête"],
+    "diagram": ["200\n1100 1000", "Bit à écrire : 1\n(x AND 0xFE) OR bit", "201\n1100 1001"],
+    "notes": "Chaque canal de pixel contient un octet. On remplace seulement son bit de poids faible. Si le bit est déjà correct, rien ne change ; sinon la valeur varie de un. Pour la lettre Z, huit positions suffisent. Sur notre image 600 par 400, la capacité après l'en-tête est 89 994 octets."
+  },
+  {
+    "number": 4,
+    "title": "AES-256 en une diapositive",
+    "duration": "1:10",
+    "kind": "diagram",
+    "bullets": ["Chiffrement symétrique · blocs de 128 bits", "Clé de 256 bits · 14 tours", "Primitive reconnue : cryptography / OpenSSL", "Vecteur officiel FIPS 197 vérifié"],
+    "diagram": ["SubBytes\nConfusion", "ShiftRows\nDiffusion", "MixColumns\nDiffusion", "AddRoundKey\nSous-clé"],
+    "notes": "AES est un chiffrement par blocs. Nous utilisons la variante à clé de 256 bits, donc 14 tours. Nous ne réécrivons pas la primitive : nous utilisons cryptography. Le test FIPS vérifie un bloc connu ; les autres tests valident notre chaîne et notre format."
+  },
+  {
+    "number": 5,
+    "title": "Pourquoi GCM ?",
+    "duration": "1:00",
+    "kind": "content",
+    "bullets": ["ECB : les motifs restent visibles — ne pas l'utiliser", "CBC ou CTR seuls : confidentialité, pas d'intégrité", "GCM : chiffrement + tag d'authentification de 128 bits", "Nonce de 96 bits jamais réutilisé avec une même clé", "Un bit du chiffré modifié ⇒ déchiffrement refusé"],
+    "notes": "Le projet a besoin de plus que la confidentialité. Sans authentification, une image altérée pourrait produire du bruit sans alerte. GCM ajoute un tag. Notre octet de version est aussi authentifié comme donnée associée. Un nouveau sel et un nouveau nonce sont générés pour chaque message."
+  },
+  {
+    "number": 6,
+    "title": "Du mot de passe à la clé : scrypt",
+    "duration": "0:50",
+    "kind": "content",
+    "bullets": ["Sel aléatoire de 16 octets, stocké en clair", "N = 2¹⁵ · r = 8 · p = 1 · environ 32 Mio", "Médiane mesurée : 69,5 ms par dérivation", "10 millions d'essais ≈ 8,05 jours sur un processus", "Un mot de passe faible reste le maillon faible"],
+    "notes": "Un simple SHA-256 du mot de passe serait trop rapide. scrypt coûte du temps et environ 32 Mio de mémoire. Notre mesure donne environ 70 millisecondes. L'extrapolation à dix millions d'essais vaut seulement pour un processus ; elle ne représente pas un attaquant parallèle. Le sel n'est pas secret."
+  },
+  {
+    "number": 7,
+    "title": "Notre chaîne : chiffrer PUIS cacher",
+    "duration": "1:10",
+    "kind": "diagram",
+    "bullets": ["Surcoût : 45 octets crypto + 6 octets de trame = 51 octets", "Deux dérivations distinctes : clé AES et ordre de dispersion"],
+    "diagram": ["Message\nOctets", "scrypt + AES-GCM\n45 octets ajoutés", "Trame ZS + longueur\n6 octets", "Insertion LSB\nSéquentielle ou dispersée", "Image PNG\nStégo"],
+    "notes": "Nous chiffrons d'abord pour que les bits insérés ressemblent à du bruit et pour protéger le contenu. La trame ajoute le marqueur ZS et la longueur. La clé AES utilise le sel caché dans le bloc ; la dispersion utilise un sel fixe, car il faut connaître l'ordre avant de lire ce bloc."
+  },
+  {
+    "number": 8,
+    "title": "Démonstration 1/2 — Cacher et révéler",
+    "duration": "2:00",
+    "kind": "demo",
+    "bullets": ["Capacité : 89 994 octets", "122 octets → bloc de 167 octets → 1 384 bits écrits", "Message récupéré strictement identique"],
+    "code": ["python -m stegocrypt capacite demo/images/couverture.png", "python -m stegocrypt cacher demo/images/couverture.png secret.png -m \"Rendez-vous à 14 h\"", "python -m stegocrypt reveler secret.png"],
+    "notes": "Je lance les trois commandes et j'utilise uniquement le mot de passe public de démonstration Mundiapolis-2026!. Je montre que le mot de passe n'apparaît pas pendant la saisie. Si le terminal pose problème, je passe immédiatement au journal demo-50.txt : je ne perds pas de temps à déboguer en public."
+  },
+  {
+    "number": 9,
+    "title": "Démonstration 2/2 — Intégrité et fragilité",
+    "duration": "1:30",
+    "kind": "demo",
+    "bullets": ["Mauvais mot de passe : refusé", "Un bit du chiffré inversé : tag GCM invalide", "JPEG 95 / 75 et redimensionnement : message perdu"],
+    "code": ["python demo/falsifier.py secret_seq.png secret_falsifie.png", "python -m stegocrypt reveler secret_falsifie.png --sequentiel"],
+    "notes": "Le mode séquentiel permet de connaître la position à falsifier. Un seul bit modifié dans le chiffré suffit à faire échouer GCM. Je précise que GCM ne détecte pas nécessairement une modification de pixels inutilisés. Les tests JPEG prouvent la fragilité, mais ne sont pas présentés comme un test WhatsApp réel."
+  },
+  {
+    "number": 10,
+    "title": "Imperceptibilité mesurée",
+    "duration": "0:50",
+    "kind": "image",
+    "bullets": ["100 octets : 78,77 dB", "10 Kio : 60,57 dB", "50 % de la capacité : 54,15 dB", "40 dB est un repère, pas une preuve d'indétectabilité"],
+    "images": ["../rapport/figures/figure-psnr.png"],
+    "notes": "Le PSNR reste élevé et diminue logiquement lorsque le message grandit. À 50 %, environ un quart des octets de couleur changent. Une image peut rester visuellement proche tout en étant statistiquement détectable : c'est l'objet de la diapositive suivante."
+  },
+  {
+    "number": 11,
+    "title": "Peut-on détecter le message ?",
+    "duration": "1:30",
+    "kind": "images",
+    "bullets": ["χ² : les paires (2k, 2k+1) s'égalisent après insertion", "Séquentiel : signal fort dans la zone remplie", "Dispersé : test affaibli, mais aucune garantie", "Petit échantillon : faux positifs possibles"],
+    "images": ["../rapport/figures/figure_chi2-50.png", "../rapport/figures/figure_chi2-05.png"],
+    "notes": "À 50 %, le séquentiel est trahi jusqu'à la fin du message. La dispersion répartit les modifications et affaiblit ce test global. À 5 %, on observe encore la zone séquentielle, mais l'image originale produit déjà une valeur élevée à 1 %. Il faut donc regarder toute la courbe et la taille de l'échantillon, jamais un seul chiffre."
+  },
+  {
+    "number": 12,
+    "title": "Limites et améliorations",
+    "duration": "0:50",
+    "kind": "content",
+    "bullets": ["JPEG / redimensionnement → méthodes DCT, F5", "LSB replacement → LSB matching", "Zones lisses et forte charge → insertion adaptative", "Mot de passe → phrase longue et Argon2id", "Très grandes images → permutation moins coûteuse en mémoire"],
+    "notes": "Notre prototype est volontairement simple. Il faut transmettre le PNG sans perte et garder une charge raisonnable. Les améliorations possibles portent sur la robustesse, la détectabilité, la dérivation et la mémoire. Elles ne changent pas le fait qu'un mot de passe robuste reste indispensable."
+  },
+  {
+    "number": 13,
+    "title": "Conclusion",
+    "duration": "0:30",
+    "kind": "summary",
+    "bullets": ["Contenu confidentiel : AES-256-GCM", "Données cachées authentifiées : tag GCM", "Discrétion mesurée : PSNR et expériences χ²", "Aucune promesse absolue d'indétectabilité ou de robustesse"],
+    "notes": "Pour conclure : le contenu est chiffré et authentifié, et sa présence est discrète dans nos conditions expérimentales. Nous ne prétendons pas que toute image est indétectable ou que toute modification est détectée. Les 27 tests et les scripts permettent de vérifier ces affirmations."
+  },
+  {
+    "number": 14,
+    "title": "Questions",
+    "duration": "—",
+    "kind": "references",
+    "bullets": ["NIST FIPS 197 · NIST SP 800-38D", "RFC 7914 scrypt · Westfeld & Pfitzmann 1999", "Code, rapport, mesures et figures : github.com/dirdaymi/stegocrypt-zals", "Démonstrations reproductibles : python demo/experiences.py"],
+    "notes": "Je vous remercie. Je peux maintenant répondre sur le LSB, AES-GCM, scrypt, les résultats χ² ou les choix d'implémentation."
+  }
+]
