@@ -1,0 +1,26 @@
+Validation depuis un clone local neuf — 18 décembre 2026
+========================================================
+
+Procédure exécutée :
+1. git clone --no-hardlinks du dépôt local dans un nouveau dossier temporaire ;
+2. python -m venv .venv ;
+3. installation avec requirements-lock.txt ;
+4. python -m pytest -q ;
+5. python demo/demo_complete.py --dossier demo/resultats/clone ;
+6. python tools/generate_livrables.py --skip-pdf ;
+7. python tools/validate_depot.py.
+
+Résultats observés :
+- 27 passed in 7.04s ;
+- démonstration en sept actes terminée ;
+- message récupéré identique à l'original ;
+- mauvais mot de passe refusé ;
+- falsification détectée par GCM ;
+- JPEG et redimensionnement : message perdu ;
+- HTML et PowerPoint régénérés ;
+- rapport : 14 pages ;
+- présentation : 14 diapositives avec notes ;
+- liens Markdown et fichiers requis : valides ;
+- chemins utilisateurs absolus dans les livrables : aucun.
+
+Conclusion : installation, exécution et validation réussies depuis un clone indépendant du répertoire de travail.
